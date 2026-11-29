@@ -30,5 +30,35 @@ def test_user_deleted_handler():
         "datetime": str(datetime.now())
     }
     user_deletion.handle(mock_event)
-    file_exists = exists("output/welcome_999.html")
+    file_exists = exists("output/goodbye_999.html")
     assert file_exists == True
+
+def test_welcome_message_depends_on_user_type():
+    user_creation = UserCreatedHandler()
+    for user_id, user_type_id, expected in [(901, 1, "Merci d'avoir visité notre magasin"),
+                                            (902, 2, "Salut et bienvenue dans l'équipe !"),
+                                            (903, 3, "Bienvenue dans l'équipe de direction !")]:
+        user_creation.handle({
+            "id": user_id,
+            "name": 'Test Type',
+            "email": f'type{user_type_id}@example.com',
+            "user_type_id": user_type_id,
+            "datetime": str(datetime.now())
+        })
+        with open(f"output/welcome_{user_id}.html", encoding='utf-8') as f:
+            assert expected in f.read()
+
+def test_goodbye_message_depends_on_user_type():
+    user_deletion = UserDeletedHandler()
+    for user_id, user_type_id, expected in [(911, 1, "Merci d'avoir été client"),
+                                            (912, 2, "Merci pour ton travail au sein de l'équipe"),
+                                            (913, 3, "Merci pour votre leadership")]:
+        user_deletion.handle({
+            "id": user_id,
+            "name": 'Test Type',
+            "email": f'type{user_type_id}@example.com',
+            "user_type_id": user_type_id,
+            "datetime": str(datetime.now())
+        })
+        with open(f"output/goodbye_{user_id}.html", encoding='utf-8') as f:
+            assert expected in f.read()
