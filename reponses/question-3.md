@@ -121,7 +121,7 @@ $ python -m pytest src/tests -q
 ....                                                                     [100%]
 4 passed
 ```
-
+### 5. Vérification avec Kafka
 Test avec Kafka : le Store Manager (`labo7-a2-a3-users`) et Coolriel tournent dans Docker. On crée un utilisateur de chaque type avec `POST /users` (`user_type_id` 1, 2 et 3), puis on supprime l'employé avec `DELETE /users/10`. Coolriel reçoit les 4 événements depuis le topic `user-events` et génère un courriel différent selon le type :
 
 ```txt
