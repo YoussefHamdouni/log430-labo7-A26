@@ -7,6 +7,7 @@ Auteurs : Gabriel C. Ullmann, Fabio Petrillo, 2025
 import os
 from pathlib import Path
 from handlers.base import EventHandler
+from handlers.user_types import WELCOME_MESSAGES, get_user_type
 from typing import Dict, Any
 
 
@@ -30,17 +31,22 @@ class UserCreatedHandler(EventHandler):
         email = event_data.get('email')
         datetime = event_data.get('datetime')
 
+        # Le message dépend du type d'utilisateur (1 = Client, 2 = Employee, 3 = Manager)
+        user_type_id = get_user_type(event_data)
+        message = WELCOME_MESSAGES[user_type_id]
+
         current_file = Path(__file__)
         project_root = current_file.parent.parent   
-        with open(project_root / "templates" / "welcome_client_template.html", 'r') as file:
+        with open(project_root / "templates" / "welcome_client_template.html", 'r', encoding='utf-8') as file:
             html_content = file.read()
             html_content = html_content.replace("{{user_id}}", str(user_id))
             html_content = html_content.replace("{{name}}", name)
             html_content = html_content.replace("{{email}}", email)
             html_content = html_content.replace("{{creation_date}}", datetime)
+            html_content = html_content.replace("{{message}}", message)
         
         filename = os.path.join(self.output_dir, f"welcome_{user_id}.html")
         with open(filename, 'w', encoding='utf-8') as f:
             f.write(html_content)
         
-        self.logger.debug(f"Courriel HTML généré à {name} (ID: {user_id}), {filename}")
+        self.logger.debug(f"Courriel HTML généré à {name} (ID: {user_id}, type: {user_type_id}), {filename}")
